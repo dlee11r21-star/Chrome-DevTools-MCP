@@ -19,6 +19,13 @@ const logLevels: Record<string, string> = {
   assert: 'Assert',
 };
 
+/**
+ * Formats a console event (either a `ConsoleMessage` or an `Error`) into a
+ * human-readable string.
+ *
+ * @param event The console event to format.
+ * @returns A promise that resolves to the formatted string.
+ */
 export async function formatConsoleEvent(
   event: ConsoleMessage | Error,
 ): Promise<string> {

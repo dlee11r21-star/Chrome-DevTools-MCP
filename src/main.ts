@@ -33,6 +33,12 @@ import * as scriptTools from './tools/script.js';
 import * as snapshotTools from './tools/snapshot.js';
 import type {ToolDefinition} from './tools/ToolDefinition.js';
 
+/**
+ * Reads and parses the package.json file to extract metadata.
+ *
+ * @returns An object containing the package version, or an empty object if the
+ * file cannot be read.
+ */
 function readPackageJson(): {version?: string} {
   const currentDir = import.meta.dirname;
   const packageJsonPath = path.join(currentDir, '..', '..', 'package.json');
@@ -50,6 +56,9 @@ function readPackageJson(): {version?: string} {
 
 const version = readPackageJson().version ?? 'unknown';
 
+/**
+ * Parsed command-line arguments for the MCP server.
+ */
 export const args = parseArguments(version);
 
 const logFile = args.logFile ? saveLogsToFile(args.logFile) : undefined;
@@ -68,6 +77,11 @@ server.server.setRequestHandler(SetLevelRequestSchema, () => {
 });
 
 let context: McpContext;
+/**
+ * Returns a singleton McpContext instance, creating it if it doesn't exist.
+ *
+ * @returns A promise that resolves to the McpContext instance.
+ */
 async function getContext(): Promise<McpContext> {
   const extraArgs: string[] = [];
   if (args.proxyServer) {

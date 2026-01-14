@@ -27,14 +27,36 @@ import type {Context} from './tools/ToolDefinition.js';
 import type {TraceResult} from './trace-processing/parse.js';
 import {WaitForHelper} from './WaitForHelper.js';
 
+/**
+ * Represents a node in the accessibility tree snapshot, extending the
+ * SerializedAXNode with a unique ID and structured children.
+ */
 export interface TextSnapshotNode extends SerializedAXNode {
+  /**
+   * A unique identifier for the node within the snapshot.
+   */
   id: string;
+  /**
+   * An array of child nodes.
+   */
   children: TextSnapshotNode[];
 }
 
+/**
+ * Represents a full accessibility tree snapshot of a page.
+ */
 export interface TextSnapshot {
+  /**
+   * The root node of the accessibility tree.
+   */
   root: TextSnapshotNode;
+  /**
+   * A map from node IDs to their corresponding TextSnapshotNode objects.
+   */
   idToNode: Map<string, TextSnapshotNode>;
+  /**
+   * A unique identifier for the snapshot.
+   */
   snapshotId: string;
 }
 
@@ -70,8 +92,18 @@ function getExtensionFromMimeType(mimeType: string) {
   throw new Error(`No mapping for Mime type ${mimeType}.`);
 }
 
+/**
+ * Manages the state and context for the MCP (Model-Context-Protocol) server,
+ * including browser instances, pages, snapshots, and various collectors.
+ */
 export class McpContext implements Context {
+  /**
+   * The Puppeteer browser instance.
+   */
   browser: Browser;
+  /**
+   * The logger instance for debugging.
+   */
   logger: Debugger;
 
   // The most recent page state.
@@ -123,22 +155,44 @@ export class McpContext implements Context {
     await this.#consoleCollector.init();
   }
 
+  /**
+   * Creates and initializes a new McpContext instance.
+   *
+   * @param browser The Puppeteer browser instance.
+   * @param logger The logger instance for debugging.
+   * @returns A promise that resolves to the new McpContext instance.
+   */
   static async from(browser: Browser, logger: Debugger) {
     const context = new McpContext(browser, logger);
     await context.#init();
     return context;
   }
 
+  /**
+   * Gets the network requests for the selected page.
+   *
+   * @returns An array of HTTPRequest objects.
+   */
   getNetworkRequests(): HTTPRequest[] {
     const page = this.getSelectedPage();
     return this.#networkCollector.getData(page);
   }
 
+  /**
+   * Gets the console messages and errors for the selected page.
+   *
+   * @returns An array of ConsoleMessage or Error objects.
+   */
   getConsoleData(): Array<ConsoleMessage | Error> {
     const page = this.getSelectedPage();
     return this.#consoleCollector.getData(page);
   }
 
+  /**
+   * Creates a new page in the browser.
+   *
+   * @returns A promise that resolves to the new Page object.
+   */
   async newPage(): Promise<Page> {
     const page = await this.browser.newPage();
     const pages = await this.createPagesSnapshot();
@@ -147,6 +201,12 @@ export class McpContext implements Context {
     this.#consoleCollector.addPage(page);
     return page;
   }
+
+  /**
+   * Closes a page in the browser.
+   *
+   * @param pageIdx The index of the page to close.
+   */
   async closePage(pageIdx: number): Promise<void> {
     if (this.#pages.length === 1) {
       throw new Error(CLOSE_PAGE_ERROR);
@@ -156,6 +216,12 @@ export class McpContext implements Context {
     await page.close({runBeforeUnload: false});
   }
 
+  /**
+   * Gets a network request by its URL.
+   *
+   * @param url The URL of the request to find.
+   * @returns The HTTPRequest object.
+   */
   getNetworkRequestByUrl(url: string): HTTPRequest {
     const requests = this.getNetworkRequests();
     if (!requests.length) {
@@ -171,6 +237,11 @@ export class McpContext implements Context {
     throw new Error('Request not found for selected page');
   }
 
+  /**
+   * Sets the network conditions for the selected page.
+   *
+   * @param conditions The network conditions to set, or null to clear them.
+   */
   setNetworkConditions(conditions: string | null): void {
     const page = this.getSelectedPage();
     if (conditions === null) {
@@ -181,38 +252,76 @@ export class McpContext implements Context {
     this.#updateSelectedPageTimeouts();
   }
 
+  /**
+   * Gets the network conditions for the selected page.
+   *
+   * @returns The network conditions, or null if not set.
+   */
   getNetworkConditions(): string | null {
     const page = this.getSelectedPage();
     return this.#networkConditionsMap.get(page) ?? null;
   }
 
+  /**
+   * Sets the CPU throttling rate for the selected page.
+   *
+   * @param rate The CPU throttling rate.
+   */
   setCpuThrottlingRate(rate: number): void {
     const page = this.getSelectedPage();
     this.#cpuThrottlingRateMap.set(page, rate);
     this.#updateSelectedPageTimeouts();
   }
 
+  /**
+   * Gets the CPU throttling rate for the selected page.
+   *
+   * @returns The CPU throttling rate.
+   */
   getCpuThrottlingRate(): number {
     const page = this.getSelectedPage();
     return this.#cpuThrottlingRateMap.get(page) ?? 1;
   }
 
+  /**
+   * Sets whether a performance trace is running.
+   *
+   * @param x True if a trace is running, false otherwise.
+   */
   setIsRunningPerformanceTrace(x: boolean): void {
     this.#isRunningTrace = x;
   }
 
+  /**
+   * Checks if a performance trace is running.
+   *
+   * @returns True if a trace is running, false otherwise.
+   */
   isRunningPerformanceTrace(): boolean {
     return this.#isRunningTrace;
   }
 
+  /**
+   * Gets the current dialog, if any.
+   *
+   * @returns The Dialog object, or undefined if no dialog is open.
+   */
   getDialog(): Dialog | undefined {
     return this.#dialog;
   }
 
+  /**
+   * Clears the current dialog.
+   */
   clearDialog(): void {
     this.#dialog = undefined;
   }
 
+  /**
+   * Gets the currently selected page.
+   *
+   * @returns The Page object.
+   */
   getSelectedPage(): Page {
     const page = this.#pages[this.#selectedPageIdx];
     if (!page) {
@@ -226,6 +335,12 @@ export class McpContext implements Context {
     return page;
   }
 
+  /**
+   * Gets a page by its index.
+   *
+   * @param idx The index of the page to get.
+   * @returns The Page object.
+   */
   getPageByIdx(idx: number): Page {
     const pages = this.#pages;
     const page = pages[idx];
@@ -235,6 +350,11 @@ export class McpContext implements Context {
     return page;
   }
 
+  /**
+   * Gets the index of the currently selected page.
+   *
+   * @returns The index of the selected page.
+   */
   getSelectedPageIdx(): number {
     return this.#selectedPageIdx;
   }
@@ -243,6 +363,11 @@ export class McpContext implements Context {
     this.#dialog = dialog;
   };
 
+  /**
+   * Sets the currently selected page.
+   *
+   * @param idx The index of the page to select.
+   */
   setSelectedPageIdx(idx: number): void {
     const oldPage = this.getSelectedPage();
     oldPage.off('dialog', this.#dialogHandler);
@@ -267,11 +392,22 @@ export class McpContext implements Context {
     page.setDefaultNavigationTimeout(NAVIGATION_TIMEOUT * networkMultiplier);
   }
 
+  /**
+   * Gets the navigation timeout for the selected page.
+   *
+   * @returns The navigation timeout in milliseconds.
+   */
   getNavigationTimeout() {
     const page = this.getSelectedPage();
     return page.getDefaultNavigationTimeout();
   }
 
+  /**
+   * Gets an element handle by its unique ID from the text snapshot.
+   *
+   * @param uid The unique ID of the element.
+   * @returns A promise that resolves to the ElementHandle.
+   */
   async getElementByUid(uid: string): Promise<ElementHandle<Element>> {
     if (!this.#textSnapshot?.idToNode.size) {
       throw new Error(
@@ -305,6 +441,11 @@ export class McpContext implements Context {
     return this.#pages;
   }
 
+  /**
+   * Gets the current list of pages.
+   *
+   * @returns An array of Page objects.
+   */
   getPages(): Page[] {
     return this.#pages;
   }
@@ -346,10 +487,22 @@ export class McpContext implements Context {
     };
   }
 
+  /**
+   * Gets the current text snapshot.
+   *
+   * @returns The TextSnapshot object, or null if no snapshot has been taken.
+   */
   getTextSnapshot(): TextSnapshot | null {
     return this.#textSnapshot;
   }
 
+  /**
+   * Saves data to a temporary file.
+   *
+   * @param data The data to save.
+   * @param mimeType The MIME type of the data.
+   * @returns A promise that resolves to an object containing the filename.
+   */
   async saveTemporaryFile(
     data: Uint8Array<ArrayBufferLike>,
     mimeType: 'image/png' | 'image/jpeg' | 'image/webp',
@@ -370,6 +523,14 @@ export class McpContext implements Context {
       throw new Error('Could not save a screenshot to a file', {cause: err});
     }
   }
+
+  /**
+   * Saves data to a file.
+   *
+   * @param data The data to save.
+   * @param filename The name of the file to save.
+   * @returns A promise that resolves to an object containing the filename.
+   */
   async saveFile(
     data: Uint8Array<ArrayBufferLike>,
     filename: string,
@@ -384,14 +545,32 @@ export class McpContext implements Context {
     }
   }
 
+  /**
+   * Stores a trace recording.
+   *
+   * @param result The trace result to store.
+   */
   storeTraceRecording(result: TraceResult): void {
     this.#traceResults.push(result);
   }
 
+  /**
+   * Gets the recorded traces.
+   *
+   * @returns An array of TraceResult objects.
+   */
   recordedTraces(): TraceResult[] {
     return this.#traceResults;
   }
 
+  /**
+   * Gets a WaitForHelper instance.
+   *
+   * @param page The page to wait for events on.
+   * @param cpuMultiplier The CPU multiplier.
+   * @param networkMultiplier The network multiplier.
+   * @returns A new WaitForHelper instance.
+   */
   getWaitForHelper(
     page: Page,
     cpuMultiplier: number,
@@ -400,6 +579,12 @@ export class McpContext implements Context {
     return new WaitForHelper(page, cpuMultiplier, networkMultiplier);
   }
 
+  /**
+   * Waits for events to settle after performing an action.
+   *
+   * @param action The action to perform.
+   * @returns A promise that resolves when the events have settled.
+   */
   waitForEventsAfterAction(action: () => Promise<unknown>): Promise<void> {
     const page = this.getSelectedPage();
     const cpuMultiplier = this.getCpuThrottlingRate();

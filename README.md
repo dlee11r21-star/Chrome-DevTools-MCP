@@ -50,6 +50,16 @@ Chrome DevTools for reliable automation, in-depth debugging, and performance ana
   [puppeteer](https://github.com/puppeteer/puppeteer) to automate actions in
   Chrome and automatically wait for action results.
 
+## How it Works
+
+`chrome-devtools-mcp` is a Node.js application that runs as a local server. It uses the [Model-Context-Protocol (MCP)](https://github.com/model-context-protocol/spec) to communicate with AI coding assistants. Here's a high-level overview of the architecture:
+
+1.  **MCP Server:** The core of the application is an MCP server that listens for requests from AI coding assistants.
+2.  **Puppeteer:** The server uses [Puppeteer](https://pptr.dev/) to launch and control a Chrome browser instance.
+3.  **Chrome DevTools Protocol (CDP):** Puppeteer communicates with the browser using the [Chrome DevTools Protocol (CDP)](https://chromedevtools.github.io/devtools-protocol/).
+4.  **Tools:** The server exposes a set of tools that AI coding assistants can use to interact with the browser. These tools are defined in the `src/tools` directory and cover a wide range of functionalities, from simple page navigation to complex performance analysis.
+5.  **AI Element Locator:** For AI-powered element location, the server uses a sophisticated algorithm that combines visual and accessibility information to find elements on the page based on natural language descriptions.
+
 ## Disclaimers
 
 `chrome-devtools-mcp` exposes content of the browser instance to the MCP clients
@@ -235,44 +245,55 @@ Your MCP client should open the browser and record a performance trace.
 > [!NOTE]  
 > The MCP server will start the browser automatically once the MCP client uses a tool that requires a running browser instance. Connecting to the Chrome DevTools MCP server on its own will not automatically start the browser.
 
-## Tools
-
 If you run into any issues, checkout our [troubleshooting guide](./docs/troubleshooting.md).
+
+## Tools
 
 <!-- BEGIN AUTO GENERATED TOOLS -->
 
-- **Input automation** (7 tools)
-  - [`click`](docs/tool-reference.md#click)
-  - [`drag`](docs/tool-reference.md#drag)
-  - [`fill`](docs/tool-reference.md#fill)
-  - [`fill_form`](docs/tool-reference.md#fill_form)
-  - [`handle_dialog`](docs/tool-reference.md#handle_dialog)
-  - [`hover`](docs/tool-reference.md#hover)
-  - [`upload_file`](docs/tool-reference.md#upload_file)
-- **Navigation automation** (7 tools)
-  - [`close_page`](docs/tool-reference.md#close_page)
-  - [`list_pages`](docs/tool-reference.md#list_pages)
-  - [`navigate_page`](docs/tool-reference.md#navigate_page)
-  - [`navigate_page_history`](docs/tool-reference.md#navigate_page_history)
-  - [`new_page`](docs/tool-reference.md#new_page)
-  - [`select_page`](docs/tool-reference.md#select_page)
-  - [`wait_for`](docs/tool-reference.md#wait_for)
-- **Emulation** (3 tools)
-  - [`emulate_cpu`](docs/tool-reference.md#emulate_cpu)
-  - [`emulate_network`](docs/tool-reference.md#emulate_network)
-  - [`resize_page`](docs/tool-reference.md#resize_page)
-- **Performance** (3 tools)
-  - [`performance_analyze_insight`](docs/tool-reference.md#performance_analyze_insight)
-  - [`performance_start_trace`](docs/tool-reference.md#performance_start_trace)
-  - [`performance_stop_trace`](docs/tool-reference.md#performance_stop_trace)
-- **Network** (2 tools)
-  - [`get_network_request`](docs/tool-reference.md#get_network_request)
-  - [`list_network_requests`](docs/tool-reference.md#list_network_requests)
-- **Debugging** (4 tools)
-  - [`evaluate_script`](docs/tool-reference.md#evaluate_script)
-  - [`list_console_messages`](docs/tool-reference.md#list_console_messages)
-  - [`take_screenshot`](docs/tool-reference.md#take_screenshot)
-  - [`take_snapshot`](docs/tool-reference.md#take_snapshot)
+### Input Automation
+
+- [`click`](docs/tool-reference.md#click)
+- [`drag`](docs/tool-reference.md#drag)
+- [`fill`](docs/tool-reference.md#fill)
+- [`fill_form`](docs/tool-reference.md#fill_form)
+- [`handle_dialog`](docs/tool-reference.md#handle_dialog)
+- [`hover`](docs/tool-reference.md#hover)
+- [`upload_file`](docs/tool-reference.md#upload_file)
+
+### Navigation
+
+- [`close_page`](docs/tool-reference.md#close_page)
+- [`list_pages`](docs/tool-reference.md#list_pages)
+- [`navigate_page`](docs/tool-reference.md#navigate_page)
+- [`navigate_page_history`](docs/tool-reference.md#navigate_page_history)
+- [`new_page`](docs/tool-reference.md#new_page)
+- [`select_page`](docs/tool-reference.md#select_page)
+- [`wait_for`](docs/tool-reference.md#wait_for)
+
+### Emulation
+
+- [`emulate_cpu`](docs/tool-reference.md#emulate_cpu)
+- [`emulate_network`](docs/tool-reference.md#emulate_network)
+- [`resize_page`](docs/tool-reference.md#resize_page)
+
+### Performance
+
+- [`performance_analyze_insight`](docs/tool-reference.md#performance_analyze_insight)
+- [`performance_start_trace`](docs/tool-reference.md#performance_start_trace)
+- [`performance_stop_trace`](docs/tool-reference.md#performance_stop_trace)
+
+### Network
+
+- [`get_network_request`](docs/tool-reference.md#get_network_request)
+- [`list_network_requests`](docs/tool-reference.md#list_network_requests)
+
+### Debugging
+
+- [`evaluate_script`](docs/tool-reference.md#evaluate_script)
+- [`list_console_messages`](docs/tool-reference.md#list_console_messages)
+- [`take_screenshot`](docs/tool-reference.md#take_screenshot)
+- [`take_snapshot`](docs/tool-reference.md#take_snapshot)
 
 <!-- END AUTO GENERATED TOOLS -->
 
@@ -345,18 +366,18 @@ You can also run `npx chrome-devtools-mcp@latest --help` to see all available co
 
 ## Concepts
 
-### User data directory
+### User Data Directory
 
-`chrome-devtools-mcp` starts a Chrome's stable channel instance using the following user
-data directory:
+By default, `chrome-devtools-mcp` uses a persistent user data directory to store browser data, such as cookies, local storage, and cache. This allows you to maintain your session between runs. The location of the user data directory is as follows:
 
-- Linux / MacOS: `$HOME/.cache/chrome-devtools-mcp/chrome-profile-$CHANNEL`
-- Windows: `%HOMEPATH%/.cache/chrome-devtools-mcp/chrome-profile-$CHANNEL`
+-   **Linux / MacOS:** `$HOME/.cache/chrome-devtools-mcp/chrome-profile-$CHANNEL`
+-   **Windows:** `%HOMEPATH%/.cache/chrome-devtools-mcp/chrome-profile-$CHANNEL`
 
-The user data directory is not cleared between runs and shared across
-all instances of `chrome-devtools-mcp`. Set the `isolated` option to `true`
-to use a temporary user data dir instead which will be cleared automatically after
-the browser is closed.
+The `$CHANNEL` variable corresponds to the Chrome release channel you are using (e.g., `stable`, `canary`, `beta`, `dev`).
+
+### Isolated Mode
+
+If you need to run multiple instances of `chrome-devtools-mcp` simultaneously or want to ensure a clean browsing session every time, you can use the `--isolated` flag. When this flag is enabled, the server will create a temporary user data directory that is automatically deleted when the browser is closed. This prevents any data from being shared between sessions.
 
 ## Known limitations
 
@@ -368,3 +389,32 @@ Chrome that requires permissions to create its own sandboxes. As a workaround,
 either disable sandboxing for `chrome-devtools-mcp` in your MCP client or use
 `--connect-url` to connect to a Chrome instance that you start manually outside
 of the MCP client sandbox.
+
+## Development
+
+### Setup
+
+1.  Clone the repository:
+    ```bash
+    git clone https://github.com/your-username/chrome-devtools-mcp.git
+    ```
+2.  Install the dependencies:
+    ```bash
+    npm install
+    ```
+3.  Build the project:
+    ```bash
+    npm run build
+    ```
+
+### Running Tests
+
+To run the test suite, use the following command:
+
+```bash
+npm test
+```
+
+### Contributing
+
+We welcome contributions! Please see our [contributing guide](./CONTRIBUTING.md) for more information on how to get started.

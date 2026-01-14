@@ -12,53 +12,54 @@ import type {TextSnapshot} from '../McpContext.js';
 type ScreenshotData = Uint8Array | string;
 
 /**
- * Represents an element found through visual analysis with its DOM metadata
+ * Represents an element found through visual analysis, including its DOM
+ * metadata.
  */
 export interface LocatedElement {
-  /** Unique identifier for the element */
+  /** A unique identifier for the element. */
   uid: string;
-  /** Visual bounding box coordinates */
+  /** The visual bounding box coordinates of the element. */
   boundingBox: {
     x: number;
     y: number;
     width: number;
     height: number;
   };
-  /** CSS selector for the element */
+  /** The CSS selector for the element. */
   selector: string;
-  /** XPath selector for the element */
+  /** The XPath selector for the element. */
   xpath: string;
-  /** Accessibility role and name */
+  /** The accessibility role and name of the element. */
   accessibility: {
     role: string;
     name: string;
   };
-  /** Visual attributes extracted from screenshot */
+  /** Visual attributes extracted from the screenshot. */
   visual: {
-    /** Text visible in the element */
+    /** The text that is visually present in the element. */
     visibleText: string;
-    /** Whether element is currently visible */
+    /** Whether the element is currently visible on the page. */
     isVisible: boolean;
-    /** Confidence score for visual detection (0-1) */
+    /** The confidence score for the visual detection (0-1). */
     confidence: number;
-    /** Screenshot region as base64 */
+    /** A base64-encoded screenshot of the element's region. */
     regionScreenshot?: string;
   };
-  /** DOM attributes */
+  /** A key-value map of the element's DOM attributes. */
   attributes: Record<string, string>;
-  /** Parent element context for better targeting */
+  /** The context of the parent element for better targeting. */
   parentContext?: string;
 }
 
 /**
- * Result from AI-powered element search
+ * The result of an AI-powered element search.
  */
 export interface ElementSearchResult {
-  /** Found elements matching the description */
+  /** An array of found elements that match the description. */
   elements: LocatedElement[];
-  /** Annotated screenshot with highlighted elements */
+  /** A base64-encoded screenshot with the found elements highlighted. */
   annotatedScreenshot?: string;
-  /** Search metadata */
+  /** Metadata about the search. */
   metadata: {
     query: string;
     totalMatches: number;
@@ -68,28 +69,32 @@ export interface ElementSearchResult {
 }
 
 /**
- * Configuration for the element locator
+ * Configuration for the element locator.
  */
 export interface ElementLocatorConfig {
-  /** Include element screenshots in results */
+  /** Whether to include element screenshots in the results. */
   includeElementScreenshots?: boolean;
-  /** Annotate full page screenshot */
+  /** Whether to annotate the full-page screenshot. */
   annotateScreenshot?: boolean;
-  /** Maximum number of results to return */
+  /** The maximum number of results to return. */
   maxResults?: number;
-  /** Minimum confidence threshold (0-1) */
+  /** The minimum confidence threshold (0-1) for a match. */
   minConfidence?: number;
-  /** Whether to capture full page or viewport only */
+  /** Whether to capture the full page or only the viewport. */
   fullPage?: boolean;
 }
 
 /**
- * Core class for AI-powered element location and automation
+ * The core class for AI-powered element location and automation.
  */
 export class ElementLocator {
   private page: Page;
   private config: Required<ElementLocatorConfig>;
 
+  /**
+   * @param page The Puppeteer page to work with.
+   * @param config The configuration for the element locator.
+   */
   constructor(page: Page, config: ElementLocatorConfig = {}) {
     this.page = page;
     this.config = {
@@ -102,8 +107,11 @@ export class ElementLocator {
   }
 
   /**
-   * Find elements on the page based on natural language description
-   * @throws {Error} If page is not ready or description is invalid
+   * Finds elements on the page based on a natural language description.
+   *
+   * @param description The natural language description of the element to find.
+   * @returns A promise that resolves to an `ElementSearchResult` object.
+   * @throws An error if the page is not ready or the description is invalid.
    */
   async findElementsByDescription(
     description: string,
@@ -929,10 +937,12 @@ export class ElementLocator {
   }
 
   /**
-   * Get element handle by UID for interaction
-   * @param uid - Unique identifier of the element
-   * @returns ElementHandle or null if not found
-   * @throws {Error} If UID is invalid
+   * Gets an element handle by its unique ID for interaction.
+   *
+   * @param uid The unique identifier of the element.
+   * @returns A promise that resolves to an `ElementHandle`, or `null` if not
+   * found.
+   * @throws An error if the UID is invalid.
    */
   async getElementHandle(uid: string): Promise<ElementHandle | null> {
     if (!uid || typeof uid !== 'string') {
@@ -996,11 +1006,13 @@ export class ElementLocator {
   }
 
   /**
-   * Interact with an element by UID
-   * @param uid - Element unique identifier
-   * @param action - Type of interaction (click, type, hover, focus, scroll_into_view)
-   * @param options - Additional options (e.g., text for typing)
-   * @throws {Error} If interaction fails
+   * Interacts with an element by its unique ID.
+   *
+   * @param uid The unique identifier of the element.
+   * @param action The type of interaction to perform.
+   * @param options Additional options for the interaction (e.g., text for
+   * typing).
+   * @throws An error if the interaction fails.
    */
   async interactWithElement(
     uid: string,
@@ -1084,12 +1096,14 @@ export class ElementLocator {
   }
 
   /**
-   * Find and interact with element in one call
-   * @param description - Natural language description
-   * @param action - Type of interaction
-   * @param options - Additional options
-   * @returns The element that was interacted with
-   * @throws {Error} If no suitable element is found or interaction fails
+   * Finds and interacts with an element in a single call.
+   *
+   * @param description The natural language description of the element.
+   * @param action The type of interaction to perform.
+   * @param options Additional options for the interaction.
+   * @returns A promise that resolves to the element that was interacted with.
+   * @throws An error if no suitable element is found or the interaction
+   * fails.
    */
   async findAndInteract(
     description: string,
@@ -1121,12 +1135,13 @@ export class ElementLocator {
   }
 
   /**
-   * Wait for an element matching description to appear
-   * @param description - Natural language description
-   * @param timeout - Maximum wait time in milliseconds
-   * @param pollInterval - How often to check for element
-   * @returns The found element
-   * @throws {Error} If element doesn't appear within timeout
+   * Waits for an element that matches the description to appear on the page.
+   *
+   * @param description The natural language description of the element.
+   * @param timeout The maximum time to wait in milliseconds.
+   * @param pollInterval The interval at which to check for the element.
+   * @returns A promise that resolves to the found element.
+   * @throws An error if the element does not appear within the timeout.
    */
   async waitForElement(
     description: string,
@@ -1156,9 +1171,11 @@ export class ElementLocator {
   }
 
   /**
-   * Check if element matching description exists on page
-   * @param description - Natural language description
-   * @returns true if element exists with sufficient confidence
+   * Checks if an element matching the description exists on the page.
+   *
+   * @param description The natural language description of the element.
+   * @returns A promise that resolves to `true` if the element exists with
+   * sufficient confidence, `false` otherwise.
    */
   async elementExists(description: string): Promise<boolean> {
     try {
@@ -1171,8 +1188,9 @@ export class ElementLocator {
   }
 
   /**
-   * Update configuration
-   * @param config - Partial configuration to update
+   * Updates the configuration of the element locator.
+   *
+   * @param config A partial configuration object to update.
    */
   setConfig(config: Partial<ElementLocatorConfig>): void {
     // Validate configuration
@@ -1191,15 +1209,16 @@ export class ElementLocator {
   }
 
   /**
-   * Get current configuration
-   * @returns Current configuration
+   * Gets the current configuration of the element locator.
+   *
+   * @returns The current configuration.
    */
   getConfig(): Readonly<Required<ElementLocatorConfig>> {
     return {...this.config};
   }
 
   /**
-   * Reset configuration to defaults
+   * Resets the configuration to its default values.
    */
   resetConfig(): void {
     this.config = {

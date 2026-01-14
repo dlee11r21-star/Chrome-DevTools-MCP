@@ -20,6 +20,9 @@ import {ToolCategories} from './categories.js';
 import type {Context, Response} from './ToolDefinition.js';
 import {defineTool} from './ToolDefinition.js';
 
+/**
+ * A tool for starting a performance trace recording on the selected page.
+ */
 export const startTrace = defineTool({
   name: 'performance_start_trace',
   description:
@@ -101,6 +104,9 @@ export const startTrace = defineTool({
   },
 });
 
+/**
+ * A tool for stopping an active performance trace recording.
+ */
 export const stopTrace = defineTool({
   name: 'performance_stop_trace',
   description:
@@ -119,6 +125,9 @@ export const stopTrace = defineTool({
   },
 });
 
+/**
+ * A tool for analyzing a specific performance insight from a trace recording.
+ */
 export const analyzeInsight = defineTool({
   name: 'performance_analyze_insight',
   description:

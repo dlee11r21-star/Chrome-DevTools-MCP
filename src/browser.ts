@@ -44,6 +44,12 @@ const connectOptions: ConnectOptions = {
   protocolTimeout: 10_000,
 };
 
+/**
+ * Ensures that a browser instance is connected, connecting if necessary.
+ *
+ * @param browserURL The URL of the browser to connect to.
+ * @returns A promise that resolves to the browser instance.
+ */
 export async function ensureBrowserConnected(browserURL: string) {
   if (browser?.connected) {
     return browser;
@@ -56,22 +62,61 @@ export async function ensureBrowserConnected(browserURL: string) {
   return browser;
 }
 
+/**
+ * Options for launching a browser instance.
+ */
 interface McpLaunchOptions {
+  /**
+   * Whether to accept insecure certificates.
+   */
   acceptInsecureCerts?: boolean;
+  /**
+   * The path to the browser executable.
+   */
   executablePath?: string;
+  /**
+   * The path to a custom DevTools frontend.
+   */
   customDevTools?: string;
+  /**
+   * The Chrome release channel to use.
+   */
   channel?: Channel;
+  /**
+   * The path to the user data directory.
+   */
   userDataDir?: string;
+  /**
+   * Whether to launch the browser in headless mode.
+   */
   headless: boolean;
+  /**
+   * Whether to use an isolated profile.
+   */
   isolated: boolean;
+  /**
+   * A writable stream to pipe browser logs to.
+   */
   logFile?: fs.WriteStream;
+  /**
+   * The viewport size.
+   */
   viewport?: {
     width: number;
     height: number;
   };
+  /**
+   * Additional arguments to pass to the browser.
+   */
   args?: string[];
 }
 
+/**
+ * Launches a new browser instance.
+ *
+ * @param options The launch options.
+ * @returns A promise that resolves to the browser instance.
+ */
 export async function launch(options: McpLaunchOptions): Promise<Browser> {
   const {channel, executablePath, customDevTools, headless, isolated} = options;
   const profileDirName =
@@ -149,6 +194,12 @@ export async function launch(options: McpLaunchOptions): Promise<Browser> {
   }
 }
 
+/**
+ * Ensures that a browser instance is launched, launching one if necessary.
+ *
+ * @param options The launch options.
+ * @returns A promise that resolves to the browser instance.
+ */
 export async function ensureBrowserLaunched(
   options: McpLaunchOptions,
 ): Promise<Browser> {
@@ -159,4 +210,7 @@ export async function ensureBrowserLaunched(
   return browser;
 }
 
+/**
+ * The Chrome release channel.
+ */
 export type Channel = 'stable' | 'canary' | 'beta' | 'dev';

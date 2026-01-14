@@ -8,6 +8,9 @@ import type {Options as YargsOptions} from 'yargs';
 import yargs from 'yargs';
 import {hideBin} from 'yargs/helpers';
 
+/**
+ * The command-line options for the MCP server.
+ */
 export const cliOptions = {
   browserUrl: {
     type: 'string',
@@ -87,6 +90,13 @@ export const cliOptions = {
   },
 } satisfies Record<string, YargsOptions>;
 
+/**
+ * Parses the command-line arguments.
+ *
+ * @param version The version of the server.
+ * @param argv The command-line arguments.
+ * @returns The parsed arguments.
+ */
 export function parseArguments(version: string, argv = process.argv) {
   const yargsInstance = yargs(hideBin(argv))
     .scriptName('npx chrome-devtools-mcp@latest')

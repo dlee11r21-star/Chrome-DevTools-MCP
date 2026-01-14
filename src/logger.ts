@@ -14,6 +14,12 @@ const namespacesToEnable = [
   ...(process.env['DEBUG'] ? [process.env['DEBUG']] : []),
 ];
 
+/**
+ * Enables debug logging and saves the logs to a file.
+ *
+ * @param fileName The name of the file to save the logs to.
+ * @returns A writable stream for the log file.
+ */
 export function saveLogsToFile(fileName: string): fs.WriteStream {
   // Enable overrides everything so we need to add them
   debug.enable(namespacesToEnable.join(','));
@@ -30,4 +36,7 @@ export function saveLogsToFile(fileName: string): fs.WriteStream {
   return logFile;
 }
 
+/**
+ * The logger instance for the MCP server.
+ */
 export const logger = debug(mcpDebugNamespace);

@@ -21,6 +21,10 @@ import {handleDialog} from './tools/pages.js';
 import type {ImageContentData, Response} from './tools/ToolDefinition.js';
 import {paginate, type PaginationOptions} from './utils/pagination.js';
 
+/**
+ * Represents a response from the MCP server, responsible for collecting and
+ * formatting data to be sent back to the client.
+ */
 export class McpResponse implements Response {
   #includePages = false;
   #includeSnapshot = false;
@@ -35,14 +39,30 @@ export class McpResponse implements Response {
     resourceTypes?: ResourceType[];
   };
 
+  /**
+   * Sets whether to include the list of pages in the response.
+   *
+   * @param value True to include pages, false otherwise.
+   */
   setIncludePages(value: boolean): void {
     this.#includePages = value;
   }
 
+  /**
+   * Sets whether to include a snapshot of the page content in the response.
+   *
+   * @param value True to include a snapshot, false otherwise.
+   */
   setIncludeSnapshot(value: boolean): void {
     this.#includeSnapshot = value;
   }
 
+  /**
+   * Sets whether to include network requests in the response.
+   *
+   * @param value True to include network requests, false otherwise.
+   * @param options Options for pagination and filtering.
+   */
   setIncludeNetworkRequests(
     value: boolean,
     options?: {
@@ -69,52 +89,106 @@ export class McpResponse implements Response {
     };
   }
 
+  /**
+   * Sets whether to include console data in the response.
+   *
+   * @param value True to include console data, false otherwise.
+   */
   setIncludeConsoleData(value: boolean): void {
     this.#includeConsoleData = value;
   }
 
+  /**
+   * Attaches a network request to the response.
+   *
+   * @param url The URL of the network request to attach.
+   */
   attachNetworkRequest(url: string): void {
     this.#attachedNetworkRequestUrl = url;
   }
 
+  /**
+   * Gets whether to include the list of pages in the response.
+   */
   get includePages(): boolean {
     return this.#includePages;
   }
 
+  /**
+   * Gets whether to include network requests in the response.
+   */
   get includeNetworkRequests(): boolean {
     return this.#networkRequestsOptions?.include ?? false;
   }
 
+  /**
+   * Gets whether to include console data in the response.
+   */
   get includeConsoleData(): boolean {
     return this.#includeConsoleData;
   }
+
+  /**
+   * Gets the URL of the attached network request.
+   */
   get attachedNetworkRequestUrl(): string | undefined {
     return this.#attachedNetworkRequestUrl;
   }
+
+  /**
+   * Gets the page index for network request pagination.
+   */
   get networkRequestsPageIdx(): number | undefined {
     return this.#networkRequestsOptions?.pagination?.pageIdx;
   }
 
+  /**
+   * Appends a line of text to the response.
+   *
+   * @param value The text to append.
+   */
   appendResponseLine(value: string): void {
     this.#textResponseLines.push(value);
   }
 
+  /**
+   * Attaches an image to the response.
+   *
+   * @param value The image data to attach.
+   */
   attachImage(value: ImageContentData): void {
     this.#images.push(value);
   }
 
+  /**
+   * Gets the response lines.
+   */
   get responseLines(): readonly string[] {
     return this.#textResponseLines;
   }
 
+  /**
+   * Gets the attached images.
+   */
   get images(): ImageContentData[] {
     return this.#images;
   }
 
+  /**
+   * Gets whether to include a snapshot in the response.
+   */
   get includeSnapshot(): boolean {
     return this.#includeSnapshot;
   }
 
+  /**
+   * Handles the response by collecting and formatting the required data.
+   *
+   * @param toolName The name of the tool that generated the response.
+   * @param context The McpContext instance.
+   * @returns A promise that resolves to an array of TextContent and
+   * ImageContent objects.
+   */
   async handle(
     toolName: string,
     context: McpContext,
@@ -140,6 +214,13 @@ export class McpResponse implements Response {
     return this.format(toolName, context);
   }
 
+  /**
+   * Formats the response into an array of TextContent and ImageContent objects.
+   *
+   * @param toolName The name of the tool that generated the response.
+   * @param context The McpContext instance.
+   * @returns An array of TextContent and ImageContent objects.
+   */
   format(
     toolName: string,
     context: McpContext,
