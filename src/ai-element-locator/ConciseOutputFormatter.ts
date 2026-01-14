@@ -8,52 +8,58 @@ import type {LocatedElement} from './ElementLocator.js';
 import type {ElementSearchResult} from './ElementLocator.js';
 
 /**
- * Output format optimized for AI models
+ * Defines the output format optimized for AI models.
+ * - `detailed`: Provides the most information, including coordinates and full selectors.
+ * - `concise`: A balanced format with essential information.
+ * - `minimal`: The most compact format, suitable for limited token budgets.
  */
 export type OutputFormat = 'detailed' | 'concise' | 'minimal';
 
 /**
- * Configuration for concise output formatting
+ * Configuration for concise output formatting.
  */
 export interface ConciseOutputConfig {
-  /** Output format level */
+  /** The output format level. */
   format: OutputFormat;
-  /** Maximum text length to include */
+  /** The maximum text length to include. */
   maxTextLength: number;
-  /** Whether to include selectors */
+  /** Whether to include CSS selectors. */
   includeSelectors: boolean;
-  /** Whether to include coordinates */
+  /** Whether to include element coordinates. */
   includeCoordinates: boolean;
-  /** Whether to include confidence scores */
+  /** Whether to include confidence scores. */
   includeConfidence: boolean;
-  /** Maximum number of elements to show */
+  /** The maximum number of elements to show. */
   maxElements: number;
 }
 
 /**
- * Concise element representation for AI models
+ * A concise representation of a located element, suitable for AI models.
  */
 export interface ConciseElement {
-  /** Element ID for interaction */
+  /** The unique element ID for interaction. */
   uid: string;
-  /** Element type (button, input, etc.) */
+  /** The element's accessibility role (e.g., 'button', 'input'). */
   type: string;
-  /** Brief text content */
+  /** A brief summary of the element's text content. */
   text: string;
-  /** CSS selector (if requested) */
+  /** The CSS selector for the element, if requested. */
   selector?: string;
-  /** Confidence score 0-100 (if requested) */
+  /** The confidence score (0-100) of the element match, if requested. */
   confidence?: number;
-  /** Position (if requested) */
+  /** The element's position on the page, if requested. */
   position?: string;
 }
 
 /**
- * Formats element information optimally for AI models
+ * Formats element search results into a concise, AI-friendly format.
  */
 export class ConciseOutputFormatter {
   private config: ConciseOutputConfig;
 
+  /**
+   * @param format The initial output format to use.
+   */
   constructor(format: OutputFormat = 'concise') {
     this.config = this.getFormatConfig(format);
   }
@@ -94,7 +100,10 @@ export class ConciseOutputFormatter {
   }
 
   /**
-   * Format search result for AI consumption
+   * Formats a search result for AI consumption.
+   *
+   * @param result The element search result to format.
+   * @returns A string representation of the search result.
    */
   formatSearchResult(result: ElementSearchResult): string {
     const {elements, metadata} = result;
@@ -283,7 +292,10 @@ export class ConciseOutputFormatter {
   }
 
   /**
-   * Format element list as JSON for structured parsing
+   * Formats the element list as a JSON string for structured parsing.
+   *
+   * @param result The element search result to format.
+   * @returns A JSON string representation of the search result.
    */
   formatAsJSON(result: ElementSearchResult): string {
     const limited = result.elements.slice(0, this.config.maxElements);
@@ -299,7 +311,11 @@ export class ConciseOutputFormatter {
   }
 
   /**
-   * Format as compact single-line for each element
+   * Formats the search result as a compact, single-line string for each
+   * element.
+   *
+   * @param result The element search result to format.
+   * @returns An array of compact string representations of the elements.
    */
   formatAsCompactLines(result: ElementSearchResult): string[] {
     const limited = result.elements.slice(0, this.config.maxElements);
@@ -317,7 +333,10 @@ export class ConciseOutputFormatter {
   }
 
   /**
-   * Format as markdown table
+   * Formats the search result as a Markdown table.
+   *
+   * @param result The element search result to format.
+   * @returns A Markdown table representation of the search result.
    */
   formatAsTable(result: ElementSearchResult): string {
     const limited = result.elements.slice(0, this.config.maxElements);
@@ -337,7 +356,10 @@ export class ConciseOutputFormatter {
   }
 
   /**
-   * Create action-oriented summary
+   * Creates an action-oriented summary of the search result.
+   *
+   * @param result The element search result to format.
+   * @returns An action-oriented summary of the search result.
    */
   formatActionSummary(result: ElementSearchResult): string {
     if (result.elements.length === 0) {
@@ -370,14 +392,18 @@ export class ConciseOutputFormatter {
   }
 
   /**
-   * Update output format
+   * Updates the output format.
+   *
+   * @param format The new output format to use.
    */
   setFormat(format: OutputFormat): void {
     this.config = this.getFormatConfig(format);
   }
 
   /**
-   * Update specific config options
+   * Updates specific configuration options.
+   *
+   * @param config A partial configuration object with the options to update.
    */
   updateConfig(config: Partial<ConciseOutputConfig>): void {
     this.config = {...this.config, ...config};
@@ -385,7 +411,10 @@ export class ConciseOutputFormatter {
 }
 
 /**
- * Helper to create formatter from config
+ * A helper function to create a `ConciseOutputFormatter` from a configuration.
+ *
+ * @param format The output format to use.
+ * @returns A new `ConciseOutputFormatter` instance.
  */
 export function createFormatter(
   format?: OutputFormat | string

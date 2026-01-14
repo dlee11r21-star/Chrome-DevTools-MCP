@@ -9,19 +9,20 @@ import type {Page} from 'puppeteer-core';
 import type {LocatedElement} from './ElementLocator.js';
 
 /**
- * Maps screen coordinates to DOM elements
+ * Represents a match between a screen coordinate and a DOM element.
  */
 export interface CoordinateMatch {
-  /** The element at the coordinates */
+  /** The element found at the specified coordinates. */
   element: LocatedElement;
-  /** Distance from the query point */
+  /** The distance from the query point to the center of the element. */
   distance: number;
-  /** Whether the point is inside the element's bounding box */
+  /** Whether the point is inside the element's bounding box. */
   isInside: boolean;
 }
 
 /**
- * Maps visual coordinates to DOM elements and provides spatial queries
+ * Maps visual coordinates to DOM elements and provides spatial query
+ * capabilities.
  */
 export class ElementCoordinateMapper {
   private page: Page;
@@ -29,12 +30,21 @@ export class ElementCoordinateMapper {
   private cacheTimestamp = 0;
   private readonly CACHE_TTL = 5000; // 5 seconds
 
+  /**
+   * @param page The Puppeteer page to work with.
+   */
   constructor(page: Page) {
     this.page = page;
   }
 
   /**
-   * Find element at specific screen coordinates
+   * Finds the element at a specific set of screen coordinates.
+   *
+   * @param x The x-coordinate.
+   * @param y The y-coordinate.
+   * @param elements An optional array of elements to search within.
+   * @returns A promise that resolves to a `CoordinateMatch` object, or `null`
+   * if no element is found.
    */
   async getElementAtPoint(
     x: number,
@@ -80,7 +90,14 @@ export class ElementCoordinateMapper {
   }
 
   /**
-   * Find all elements within a rectangular region
+   * Finds all elements within a specified rectangular region.
+   *
+   * @param x The x-coordinate of the region's top-left corner.
+   * @param y The y-coordinate of the region's top-left corner.
+   * @param width The width of the region.
+   * @param height The height of the region.
+   * @param elements An optional array of elements to search within.
+   * @returns A promise that resolves to an array of `LocatedElement` objects.
    */
   async getElementsInRegion(
     x: number,
@@ -105,7 +122,14 @@ export class ElementCoordinateMapper {
   }
 
   /**
-   * Find nearest element to a point
+   * Finds the nearest element to a given point.
+   *
+   * @param x The x-coordinate of the point.
+   * @param y The y-coordinate of the point.
+   * @param maxDistance The maximum distance to search.
+   * @param elements An optional array of elements to search within.
+   * @returns A promise that resolves to a `CoordinateMatch` object, or `null`
+   * if no element is found.
    */
   async getNearestElement(
     x: number,
@@ -149,7 +173,11 @@ export class ElementCoordinateMapper {
   }
 
   /**
-   * Find elements along a path (useful for drag-and-drop)
+   * Finds all elements that lie along a given path.
+   *
+   * @param path An array of points representing the path.
+   * @param elements An optional array of elements to search within.
+   * @returns A promise that resolves to an array of `LocatedElement` objects.
    */
   async getElementsAlongPath(
     path: Array<{x: number; y: number}>,
@@ -171,7 +199,14 @@ export class ElementCoordinateMapper {
   }
 
   /**
-   * Get spatial relationships between elements
+   * Gets the spatial relationships between a given element and other elements
+   * on the page.
+   *
+   * @param element The element to get relationships for.
+   * @param elements An optional array of elements to search within.
+   * @returns A promise that resolves to an object containing arrays of
+   * elements that are above, below, to the left of, to the right of, and
+   * overlapping with the given element.
    */
   async getElementRelationships(
     element: LocatedElement,
@@ -265,7 +300,12 @@ export class ElementCoordinateMapper {
   }
 
   /**
-   * Convert viewport coordinates to page coordinates
+   * Converts viewport coordinates to page coordinates.
+   *
+   * @param x The x-coordinate in the viewport.
+   * @param y The y-coordinate in the viewport.
+   * @returns A promise that resolves to an object containing the page
+   * coordinates.
    */
   async viewportToPageCoordinates(
     x: number,
@@ -300,7 +340,9 @@ export class ElementCoordinateMapper {
   }
 
   /**
-   * Update the elements cache manually
+   * Updates the elements cache with a new set of elements.
+   *
+   * @param elements The new array of elements to cache.
    */
   updateCache(elements: LocatedElement[]): void {
     this.elementsCache = elements;
@@ -308,7 +350,7 @@ export class ElementCoordinateMapper {
   }
 
   /**
-   * Clear the elements cache
+   * Clears the elements cache.
    */
   clearCache(): void {
     this.elementsCache = [];

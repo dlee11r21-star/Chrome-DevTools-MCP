@@ -12,21 +12,46 @@ import {logger} from '../logger.js';
 
 const engine = TraceEngine.TraceModel.Model.createWithAllHandlers();
 
+/**
+ * Represents the result of a successful trace parsing operation.
+ */
 export interface TraceResult {
+  /** The parsed trace data. */
   parsedTrace: TraceEngine.TraceModel.ParsedTrace;
+  /**
+   * A set of performance insights extracted from the trace, or `null` if no
+   * insights are available.
+   */
   insights: TraceEngine.Insights.Types.TraceInsightSets | null;
 }
 
+/**
+ * A type guard to check if a trace result is a success.
+ *
+ * @param x The trace result to check.
+ * @returns `true` if the result is a success, `false` otherwise.
+ */
 export function traceResultIsSuccess(
   x: TraceResult | TraceParseError,
 ): x is TraceResult {
   return 'parsedTrace' in x;
 }
 
+/**
+ * Represents an error that occurred during trace parsing.
+ */
 export interface TraceParseError {
+  /** The error message. */
   error: string;
 }
 
+/**
+ * Parses a raw trace buffer into a structured trace result.
+ *
+ * @param buffer The raw trace buffer to parse.
+ * @returns A promise that resolves to a `TraceResult` on success, or a
+ * `TraceParseError` on failure.
+ */
 export async function parseRawTraceBuffer(
   buffer: Uint8Array<ArrayBufferLike> | undefined,
 ): Promise<TraceResult | TraceParseError> {
@@ -79,6 +104,12 @@ ${PerformanceTraceFormatter.callFrameDataFormatDescription}
 
 ${PerformanceTraceFormatter.networkDataFormatDescription}
 `;
+/**
+ * Gets a summary of a trace result, including performance insights.
+ *
+ * @param result The trace result to summarize.
+ * @returns A string containing the trace summary.
+ */
 export function getTraceSummary(result: TraceResult): string {
   const focus = AgentFocus.fromParsedTrace(result.parsedTrace);
   const formatter = new PerformanceTraceFormatter(focus);
@@ -88,9 +119,23 @@ export function getTraceSummary(result: TraceResult): string {
 ${output}`;
 }
 
+/**
+ * The name of a performance insight.
+ */
 export type InsightName = keyof TraceEngine.Insights.Types.InsightModels;
+/**
+ * The output of a performance insight, which is either a string or an error.
+ */
 export type InsightOutput = {output: string} | {error: string};
 
+/**
+ * Gets the output of a specific performance insight from a trace result.
+ *
+ * @param result The trace result to get the insight from.
+ * @param insightName The name of the insight to get.
+ * @returns An object containing the insight output, or an error if the insight
+ * is not found.
+ */
 export function getInsightOutput(
   result: TraceResult,
   insightName: InsightName,

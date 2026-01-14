@@ -5,6 +5,14 @@
  */
 import type {TextSnapshotNode} from '../McpContext.js';
 
+/**
+ * Formats an accessibility snapshot node into a human-readable string.
+ *
+ * @param serializedAXNodeRoot The root of the accessibility snapshot tree to
+ * format.
+ * @param depth The current depth of the tree, used for indentation.
+ * @returns A string representation of the accessibility snapshot.
+ */
 export function formatA11ySnapshot(
   serializedAXNodeRoot: TextSnapshotNode,
   depth = 0,

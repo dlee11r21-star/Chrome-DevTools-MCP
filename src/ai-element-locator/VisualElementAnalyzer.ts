@@ -9,52 +9,56 @@ import type {Page} from 'puppeteer-core';
 import type {LocatedElement} from './ElementLocator.js';
 
 /**
- * Configuration for visual analysis
+ * Configuration for the visual analysis of elements.
  */
 export interface VisualAnalysisConfig {
-  /** Include color information */
+  /** Whether to include color information in the analysis. */
   includeColors?: boolean;
-  /** Detect element groupings */
+  /** Whether to detect and group related elements. */
   detectGroups?: boolean;
-  /** Minimum element size to consider */
+  /** The minimum size of an element to be considered in the analysis. */
   minElementSize?: {width: number; height: number};
 }
 
 /**
- * Visual properties of an element
+ * The visual properties of an element.
  */
 export interface ElementVisualProperties {
-  /** Primary background color */
+  /** The primary background color of the element. */
   backgroundColor: string;
-  /** Primary text color */
+  /** The primary text color of the element. */
   color: string;
-  /** Font size in pixels */
+  /** The font size of the element in pixels. */
   fontSize: number;
-  /** Font family */
+  /** The font family of the element. */
   fontFamily: string;
-  /** Z-index stacking order */
+  /** The z-index stacking order of the element. */
   zIndex: number;
-  /** Opacity */
+  /** The opacity of the element. */
   opacity: number;
-  /** Border information */
+  /** Information about the element's border. */
   border: {
     width: number;
     color: string;
     style: string;
   };
-  /** Whether element is interactive */
+  /** Whether the element is interactive. */
   isInteractive: boolean;
-  /** Visual category */
+  /** The visual category of the element. */
   category: 'button' | 'input' | 'text' | 'image' | 'link' | 'container' | 'other';
 }
 
 /**
- * Analyzes visual properties of page elements
+ * Analyzes the visual properties of page elements.
  */
 export class VisualElementAnalyzer {
   private page: Page;
   private config: Required<VisualAnalysisConfig>;
 
+  /**
+   * @param page The Puppeteer page to analyze.
+   * @param config The configuration for the visual analysis.
+   */
   constructor(page: Page, config: VisualAnalysisConfig = {}) {
     this.page = page;
     this.config = {
@@ -65,7 +69,11 @@ export class VisualElementAnalyzer {
   }
 
   /**
-   * Analyze visual properties of elements on the page
+   * Analyzes the visual properties of the given elements.
+   *
+   * @param elements An array of elements to analyze.
+   * @returns A promise that resolves to a map of element UIDs to their visual
+   * properties.
    */
   async analyzeElements(
     elements: LocatedElement[],
@@ -157,7 +165,10 @@ export class VisualElementAnalyzer {
   }
 
   /**
-   * Detect element groups based on visual similarity and proximity
+   * Detects groups of elements based on visual similarity and proximity.
+   *
+   * @param elements An array of elements to analyze.
+   * @returns A promise that resolves to an array of element groups.
    */
   async detectElementGroups(
     elements: LocatedElement[],
@@ -222,7 +233,11 @@ export class VisualElementAnalyzer {
   }
 
   /**
-   * Highlight elements on the page for debugging
+   * Highlights the given elements on the page for debugging purposes.
+   *
+   * @param elements An array of elements to highlight.
+   * @param duration The duration to highlight the elements for, in
+   * milliseconds.
    */
   async highlightElements(
     elements: LocatedElement[],
@@ -271,7 +286,11 @@ export class VisualElementAnalyzer {
   }
 
   /**
-   * Capture individual element screenshots in bulk
+   * Captures individual screenshots of the given elements in bulk.
+   *
+   * @param elements An array of elements to capture screenshots of.
+   * @returns A promise that resolves to a map of element UIDs to their
+   * base64-encoded screenshots.
    */
   async captureElementScreenshots(
     elements: LocatedElement[],
@@ -298,7 +317,12 @@ export class VisualElementAnalyzer {
   }
 
   /**
-   * Get viewport-relative coordinates for an element
+   * Gets the viewport-relative coordinates of an element.
+   *
+   * @param selector The CSS selector of the element.
+   * @returns A promise that resolves to an object containing the x and y
+   * coordinates of the element's center, or `null` if the element is not
+   * found.
    */
   async getElementViewportPosition(
     selector: string,

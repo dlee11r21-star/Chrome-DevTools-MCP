@@ -6,6 +6,11 @@
 
 import type {Browser, HTTPRequest, Page} from 'puppeteer-core';
 
+/**
+ * A generic class for collecting data from Puppeteer pages.
+ *
+ * @template T The type of data to collect.
+ */
 export class PageCollector<T> {
   #browser: Browser;
   #initializer: (page: Page, collector: (item: T) => void) => void;
@@ -24,6 +29,9 @@ export class PageCollector<T> {
     this.#initializer = initializer;
   }
 
+  /**
+   * Initializes the collector for all existing and future pages.
+   */
   async init() {
     const pages = await this.#browser.pages();
     for (const page of pages) {
@@ -39,6 +47,11 @@ export class PageCollector<T> {
     });
   }
 
+  /**
+   * Adds a page to the collector.
+   *
+   * @param page The page to add.
+   */
   public addPage(page: Page) {
     this.#initializePage(page);
   }
@@ -71,11 +84,20 @@ export class PageCollector<T> {
     }
   }
 
+  /**
+   * Gets the collected data for a specific page.
+   *
+   * @param page The page to get data for.
+   * @returns An array of the collected data.
+   */
   getData(page: Page): T[] {
     return this.storage.get(page) ?? [];
   }
 }
 
+/**
+ * A specialized PageCollector for collecting network requests.
+ */
 export class NetworkCollector extends PageCollector<HTTPRequest> {
   override cleanup(page: Page) {
     const requests = this.storage.get(page) ?? [];

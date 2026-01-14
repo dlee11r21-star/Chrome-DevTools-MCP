@@ -15,6 +15,9 @@ const throttlingOptions: [string, ...string[]] = [
   ...Object.keys(PredefinedNetworkConditions),
 ];
 
+/**
+ * A tool for emulating network conditions, such as throttling.
+ */
 export const emulateNetwork = defineTool({
   name: 'emulate_network',
   description: `Emulates network conditions such as throttling on the selected page.`,
@@ -50,6 +53,9 @@ export const emulateNetwork = defineTool({
   },
 });
 
+/**
+ * A tool for emulating CPU throttling.
+ */
 export const emulateCpu = defineTool({
   name: 'emulate_cpu',
   description: `Emulates CPU throttling by slowing down the selected page's execution.`,
